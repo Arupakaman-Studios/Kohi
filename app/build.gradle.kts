@@ -154,6 +154,11 @@ dependencies {
         configuration(libs.play.app.update)
     }
     "withGPlayImplementation"(libs.play.services.ads)
+    constraints {
+        "withGPlayImplementation"(libs.androidx.work.runtime) {
+            because("the ads SDK asks for 2.7.0, which crashes on launch once shrunk by R8")
+        }
+    }
     "withGPlayImplementation"(libs.user.messaging.platform)
 
     testImplementation(libs.junit)
