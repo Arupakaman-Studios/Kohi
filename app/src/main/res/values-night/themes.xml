@@ -1,33 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme. -->
-    <style name="Theme.Kohi" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/colorCoffeeDark</item>
-        <item name="colorPrimaryVariant">@color/colorCoffeeDark</item>
-        <item name="colorOnPrimary">@color/colorCoffeeDark</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/colorCoffeeDark</item>
-        <item name="colorSecondaryVariant">@color/colorCoffeeDark</item>
-        <item name="colorOnSecondary">@color/colorCoffeeDark</item>
-
-        <!-- active thumb & track color (30% transparency) -->
-        <item name="colorControlActivated">@color/colorCoffee</item>
-        <!-- inactive thumb color -->
-        <item name="colorSwitchThumbNormal">@color/colorWhite</item>
-
-        <!-- Customize your theme here. -->
-        <item name="colorThemeBackground">@color/colorCoffeeDark</item>
-        <item name="colorTextDark">@color/colorCoffeeLight</item>
-        <item name="colorTextMain">@color/colorCoffee</item>
-        <item name="colorTextSecondary">@color/colorCoffeeLight</item>
-        <item name="colorIconNormal">@color/colorCoffeeLight</item>
-        <item name="colorIconActive">@color/colorCoffee</item>
-        <item name="colorButtonTint">@color/colorCoffee</item>
-
+    <!-- Only the window behind the Compose UI, whose colours are in uiModules/theme. -->
+    <style name="Theme.Kohi" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/colorCoffeeDark</item>
-
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-
     </style>
 </resources>

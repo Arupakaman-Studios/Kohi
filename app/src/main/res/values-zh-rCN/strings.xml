@@ -60,6 +60,7 @@
     <string name="desc_stop_on_lock">启用后，Kohi会在设备锁定时停止服务。 （启动时还原状态可能无法正常工作）</string>
 
 
+    <string name="cont_desc_back_button">返回</string>
     <string name="cont_desc_kohi_app_logo">Kohi应用程序徽标</string>
     <string name="cont_desc_kohi_toggle_button">Kohi切换按钮</string>
     <string name="cont_desc_settings_button">设定按钮</string>
