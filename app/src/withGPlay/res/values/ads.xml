@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_ad_mob_app_id" translatable="false">ca-app-pub-7574266774319612~6832526100</string>
+    <string name="key_ad_mob_banner_home_unit_id" translatable="false">ca-app-pub-7574266774319612/4206362761</string>
+    <string name="key_ad_mob_interstitial_home_unit_id" translatable="false">ca-app-pub-7574266774319612/7379321014</string>
+</resources>

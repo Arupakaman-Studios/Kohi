@@ -4,7 +4,8 @@
     <!--          https://asrt.gluege.boerde.de             -->
 
     <string name="action_turn_on">打开</string>
-    <string name="action_get_donation_version">获取捐赠（无广告）版本</string>
+    <string name="action_get_pro">获取 Kohi Pro（无广告）</string>
+    <string name="action_ad_privacy_options">广告隐私选项</string>
     <string name="action_select">选择</string>
     <string name="action_cancel">取消</string>
 

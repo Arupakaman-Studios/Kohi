@@ -19,15 +19,16 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.arupakaman.kohi.BuildConfig
 import com.arupakaman.kohi.KohiApp
 import com.arupakaman.kohi.R
+import com.arupakaman.kohi.ads.HomeAds
 import com.arupakaman.kohi.ads.InterstitialPolicy
+import com.arupakaman.kohi.ads.createHomeAds
 import com.arupakaman.kohi.data.KohiSharedPrefs
 import com.arupakaman.kohi.databinding.ActivityHomeBinding
 import com.arupakaman.kohi.services.ForegroundService
 import com.arupakaman.kohi.uiModules.base.BaseAppCompatActivity
 import com.arupakaman.kohi.uiModules.gotoAboutScreen
 import com.arupakaman.kohi.uiModules.gotoSettingsScreen
-import com.arupakaman.kohi.uiModules.openDonationVersion
-import com.arupakaman.kohi.utils.AdsUtil
+import com.arupakaman.kohi.uiModules.openProVersion
 import com.arupakaman.kohi.utils.GooglePlayUtils
 import com.arupakaman.kohi.utils.invoke
 import com.arupakaman.kohi.utils.setFirebaseAnalyticsLogEvent
@@ -48,7 +49,7 @@ class ActivityHome : BaseAppCompatActivity() {
 
     private val mPrefs by lazy { KohiSharedPrefs.getInstance(applicationContext) }
 
-    private lateinit var mAdsUtil: AdsUtil
+    private lateinit var mHomeAds: HomeAds
 
     private var mDialog: AlertDialog? = null
     private var isPermissionRequested = false
@@ -73,7 +74,7 @@ class ActivityHome : BaseAppCompatActivity() {
         setContentView(mBinding.root)
         applySystemBarInsets(mBinding.root)
 
-        mAdsUtil = AdsUtil(this)
+        mHomeAds = createHomeAds(this)
 
         mBinding{
 
@@ -83,7 +84,7 @@ class ActivityHome : BaseAppCompatActivity() {
 
                 if (BuildConfig.isAdsOn && toggled) {
                     // Skipped when no ad is ready; the count stays due, so the next toggle tries again.
-                    if (adDue && mAdsUtil.showInterstitialAd()) toggleClickCount = 0
+                    if (adDue && mHomeAds.showInterstitial()) toggleClickCount = 0
                     else countClick()
                 }
             }
@@ -100,13 +101,12 @@ class ActivityHome : BaseAppCompatActivity() {
                 setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Go_To_Nav" to "About"))
             }
 
-            btnGetDonationVersion.setSafeOnClickListener {
-                openDonationVersion()
+            btnGetPro.setSafeOnClickListener {
+                openProVersion()
             }
-            btnGetDonationVersion.isVisible = BuildConfig.isAdsOn
+            btnGetPro.isVisible = BuildConfig.isAdsOn
 
-            mAdsUtil.loadBannerAd(includeAdView.adView)
-            mAdsUtil.preloadInterstitialAd(getString(R.string.key_ad_mob_interstitial_home_unit_id))
+            mHomeAds.load(adContainer)
 
             if (intent.getBooleanExtra(EXTRA_KOHI_TRIGGER, false))
                 toggleKohi()
@@ -147,6 +147,7 @@ class ActivityHome : BaseAppCompatActivity() {
         }
 
         mDialog = null
+        mHomeAds.destroy()
         super.onDestroy()
     }
 

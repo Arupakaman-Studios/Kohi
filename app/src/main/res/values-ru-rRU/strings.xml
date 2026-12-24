@@ -4,7 +4,8 @@
     <!--          https://asrt.gluege.boerde.de             -->
 
     <string name="action_turn_on">Включать</string>
-    <string name="action_get_donation_version">Версия для пожертвований (без рекламы)</string>
+    <string name="action_get_pro">Получить Kohi Pro (без рекламы)</string>
+    <string name="action_ad_privacy_options">Настройки конфиденциальности рекламы</string>
     <string name="action_select">Выбирать</string>
     <string name="action_cancel">Отмена</string>
 

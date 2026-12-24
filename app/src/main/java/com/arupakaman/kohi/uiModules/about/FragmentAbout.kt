@@ -11,11 +11,13 @@ import androidx.core.view.isVisible
 import com.arupakaman.kohi.BuildConfig
 import com.arupakaman.kohi.KohiApp
 import com.arupakaman.kohi.R
+import com.arupakaman.kohi.ads.isAdPrivacyOptionsRequired
+import com.arupakaman.kohi.ads.showAdPrivacyOptions
 import com.arupakaman.kohi.databinding.FragmentAboutBinding
 import com.arupakaman.kohi.uiModules.base.BaseFragment
 import com.arupakaman.kohi.uiModules.openArupakamanPlayStore
 import com.arupakaman.kohi.uiModules.openContactMail
-import com.arupakaman.kohi.uiModules.openDonationVersion
+import com.arupakaman.kohi.uiModules.openProVersion
 import com.arupakaman.kohi.utils.GooglePlayUtils
 import com.arupakaman.kohi.utils.KohiRes
 import com.arupakaman.kohi.utils.invoke
@@ -59,11 +61,20 @@ class FragmentAbout : BaseFragment() {
                 mActivity.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("App_Review" to "Asked"))
             }
 
-            btnGetDonationVersion.setSafeOnClickListener {
-                mActivity.openDonationVersion()
-                mActivity.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Donation_Version" to "Clicked"))
+            btnGetPro.setSafeOnClickListener {
+                mActivity.openProVersion()
+                mActivity.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Pro_Version" to "Clicked"))
             }
-            btnGetDonationVersion.isVisible = BuildConfig.isAdsOn || BuildConfig.isFDroid
+            btnGetPro.isVisible = BuildConfig.isAdsOn || BuildConfig.isFDroid
+            // The F-Droid version has no ads to remove, so it only names the paid app.
+            if (BuildConfig.isFDroid) btnGetPro.setText(R.string.kohi_pro_on_google_play)
+
+            // There is no review flow without Google Play.
+            btnRateApp.isVisible = !BuildConfig.isFDroid
+
+            tvAdPrivacyOptions.isUnderlined = true
+            tvAdPrivacyOptions.isVisible = isAdPrivacyOptionsRequired(mActivity)
+            tvAdPrivacyOptions.setSafeOnClickListener { showAdPrivacyOptions(mActivity) }
 
             btnShare.setSafeOnClickListener {
                 shareApp()

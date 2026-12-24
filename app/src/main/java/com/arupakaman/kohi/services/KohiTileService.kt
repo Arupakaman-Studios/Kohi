@@ -14,7 +14,6 @@ import com.arupakaman.kohi.KohiApp
 import com.arupakaman.kohi.data.KohiSharedPrefs
 import com.arupakaman.kohi.utils.invoke
 import com.arupakaman.kohi.utils.setFirebaseAnalyticsLogEvent
-import com.google.firebase.analytics.FirebaseAnalytics
 
 @RequiresApi(Build.VERSION_CODES.N)
 class KohiTileService : TileService() {
