@@ -25,11 +25,6 @@ class MyFirebaseMessagingService: FirebaseMessagingService() {
     private val c: AtomicInteger = AtomicInteger(1000)
     private fun getNewNotificationId() = c.incrementAndGet()
 
-    private fun getNotificationIcon(): Int {
-        val useWhiteIcon = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
-        return if (useWhiteIcon) R.drawable.ic_kohi_outline else R.mipmap.ic_launcher_foreground
-    }
-
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "onCreate")
@@ -95,7 +90,7 @@ class MyFirebaseMessagingService: FirebaseMessagingService() {
 
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(getNotificationIcon())
+            .setSmallIcon(R.drawable.ic_kohi_outline)
             //.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher_foreground))
             .setContentTitle(title)
             .setContentText(body)
@@ -104,8 +99,7 @@ class MyFirebaseMessagingService: FirebaseMessagingService() {
             .setChannelId(channelId)
             .setContentIntent(pendingIntent)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
-            notificationBuilder.color = ContextCompat.getColor(baseContext, R.color.colorCoffee)
+        notificationBuilder.color = ContextCompat.getColor(baseContext, R.color.colorCoffee)
 
 
         //initiate notification sending
