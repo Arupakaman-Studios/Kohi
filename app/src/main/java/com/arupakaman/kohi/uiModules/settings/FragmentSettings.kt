@@ -169,8 +169,7 @@ class FragmentSettings : BaseFragment() {
                     mActivity.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("App_Language_Update" to "${selLang.second}"))
                     dialog.dismiss()
                     mDialog = null
-                    (mActivity as ActivityCommon).languageChanged = true
-                    mActivity.onBackPressed()
+                    (mActivity as ActivityCommon).onLanguageChanged()
                 }
                 .setNegativeButton(R.string.action_cancel){ dialog, _ ->
                     dialog.dismiss()

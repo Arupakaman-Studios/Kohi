@@ -27,8 +27,7 @@ android {
     defaultConfig {
         applicationId = "com.arupakaman.kohi"
         minSdk = 24
-        // Raised to 37 together with the service type, back handling and edge-to-edge changes it requires.
-        targetSdk = 31
+        targetSdk = 37
         versionCode = 9
         versionName = "1.0.6"
 

@@ -34,11 +34,10 @@ class ActivityCommon : BaseAppCompatActivity() {
 
     private var fragName = ""
 
-    var languageChanged = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(mBinding.root)
+        applySystemBarInsets(mBinding.root)
 
         fragName = intent.getStringExtra(EXTRA_KEY_FRAG_NAME)?:""
 
@@ -66,12 +65,10 @@ class ActivityCommon : BaseAppCompatActivity() {
 
     }
 
-    override fun onBackPressed() {
-        if (languageChanged){
-            val intent = Intent()
-            setResult(Activity.RESULT_OK, intent)
-            finish()
-        }else super.onBackPressed()
+    /** Returns to the home screen and tells it to redraw in the new language. */
+    fun onLanguageChanged() {
+        setResult(Activity.RESULT_OK)
+        finish()
     }
 
 }

@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Base application theme. -->
     <style name="Theme.Kohi" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
@@ -9,9 +9,6 @@
         <item name="colorSecondary">@color/colorCoffeeDark</item>
         <item name="colorSecondaryVariant">@color/colorCoffeeDark</item>
         <item name="colorOnSecondary">@color/colorCoffeeDark</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor" tools:targetApi="lollipop">?attr/colorPrimaryVariant</item>
-        <item name="android:navigationBarColor" tools:targetApi="lollipop">?attr/colorPrimaryVariant</item>
 
         <!-- active thumb & track color (30% transparency) -->
         <item name="colorControlActivated">@color/colorCoffee</item>
