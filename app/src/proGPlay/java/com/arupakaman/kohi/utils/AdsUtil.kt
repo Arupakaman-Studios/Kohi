@@ -10,10 +10,9 @@ class AdsUtil(private val mActivity: Activity) {
         Log.d("Nothing", "${mActivity.hashCode()} ${adView.hashCode()}")
     }
 
-    fun showInterstitialAd(adUnitId: String, onAdLoaded : () -> Unit = {}){
-        Log.d("Nothing", adUnitId)
-        onAdLoaded()
-    }
+    fun preloadInterstitialAd(adUnitId: String) = Unit
+
+    fun showInterstitialAd(): Boolean = false
 
     fun destroyBannerAd(adView: View){
         Log.d("Nothing", "${adView.hashCode()}")

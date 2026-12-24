@@ -71,13 +71,16 @@ class FragmentSettings : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         mBinding{
+            // Set before the listeners, so loading the screen never writes a preference.
+            switchRestoreOnBoot.isChecked = mPrefs.restoreOnBoot
+            switchStopOnLock.isChecked = mPrefs.stopOnLock
+            switchDisableOnLowBattery.isChecked = mPrefs.stopOnLowBattery
+            // "Restore on unlock" is unfinished, so its row is hidden in fragment_settings.xml.
+            // See BroadcastReceiverScreenUnlock for what is missing.
+            switchRestoreOnUnlock.isChecked = mPrefs.restoreOnUnlock
+
             setViewListeners()
             setSelectedTheme()
-
-            switchRestoreOnBoot.isChecked = mPrefs.restoreOnBoot
-            switchRestoreOnUnlock.isChecked = mPrefs.restoreOnUnlock
-            switchDisableOnLowBattery.isChecked = mPrefs.stopOnLowBattery
-            switchRestoreOnUnlock.isChecked = mPrefs.stopOnLock
 
             val isShortcutSupported = ShortcutManagerCompat.isRequestPinShortcutSupported(mActivity)
             clShortcut.isVisible = isShortcutSupported

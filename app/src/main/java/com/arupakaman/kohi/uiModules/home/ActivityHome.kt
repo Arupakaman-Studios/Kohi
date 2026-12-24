@@ -19,6 +19,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.arupakaman.kohi.BuildConfig
 import com.arupakaman.kohi.KohiApp
 import com.arupakaman.kohi.R
+import com.arupakaman.kohi.ads.InterstitialPolicy
 import com.arupakaman.kohi.data.KohiSharedPrefs
 import com.arupakaman.kohi.databinding.ActivityHomeBinding
 import com.arupakaman.kohi.services.ForegroundService
@@ -76,43 +77,26 @@ class ActivityHome : BaseAppCompatActivity() {
 
         mBinding{
 
-            fun showInterstitialAd(){
-                mAdsUtil.showInterstitialAd(getString(R.string.key_ad_mob_interstitial_home_unit_id)){
-                    mPrefs.toggleClickCount = 0
-                }
-            }
-
             btnKohiToggle.setSafeOnClickListener {
-                toggleKohi()
+                val adDue = InterstitialPolicy.isAdDue(toggleClickCount)
+                val toggled = toggleKohi()
 
-                if (BuildConfig.isAdsOn) {
-                    if (toggleClickCount == 6)
-                        showInterstitialAd()
-                    else toggleClickCount++
+                if (BuildConfig.isAdsOn && toggled) {
+                    // Skipped when no ad is ready; the count stays due, so the next toggle tries again.
+                    if (adDue && mAdsUtil.showInterstitialAd()) toggleClickCount = 0
+                    else countClick()
                 }
             }
 
             btnSettings.setSafeOnClickListener {
-                if (BuildConfig.isAdsOn) {
-                    if (toggleClickCount == 6)
-                        showInterstitialAd()
-                    else {
-                        gotoSettingsScreen(resultLauncher)
-                        toggleClickCount++
-                    }
-                } else gotoSettingsScreen(resultLauncher)
+                countClick()
+                gotoSettingsScreen(resultLauncher)
                 setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Go_To_Nav" to "Settings"))
             }
 
             btnAbout.setSafeOnClickListener {
-                if (BuildConfig.isAdsOn) {
-                    if (toggleClickCount == 6)
-                        showInterstitialAd()
-                    else {
-                        gotoAboutScreen()
-                        toggleClickCount++
-                    }
-                } else gotoAboutScreen()
+                countClick()
+                gotoAboutScreen()
                 setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Go_To_Nav" to "About"))
             }
 
@@ -122,6 +106,7 @@ class ActivityHome : BaseAppCompatActivity() {
             btnGetDonationVersion.isVisible = BuildConfig.isAdsOn
 
             mAdsUtil.loadBannerAd(includeAdView.adView)
+            mAdsUtil.preloadInterstitialAd(getString(R.string.key_ad_mob_interstitial_home_unit_id))
 
             if (intent.getBooleanExtra(EXTRA_KOHI_TRIGGER, false))
                 toggleKohi()
@@ -190,7 +175,12 @@ class ActivityHome : BaseAppCompatActivity() {
         }
     }
 
-    private fun toggleKohi(){
+    private fun countClick() {
+        if (BuildConfig.isAdsOn) toggleClickCount = InterstitialPolicy.afterClick(toggleClickCount)
+    }
+
+    /** Returns false when Kohi could not be toggled because a permission is missing. */
+    private fun toggleKohi(): Boolean {
         isPermissionRequested = false
         fun startKohiService(){
             val isRunning = mPrefs.isForegroundServiceRunning && ForegroundService.isRunning
@@ -199,28 +189,28 @@ class ActivityHome : BaseAppCompatActivity() {
             if (!isRunning) requestNotificationPermission()
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (Settings.System.canWrite(applicationContext)) startKohiService()
-            else {
-                mDialog = MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.title_permission_required)
-                    .setMessage(R.string.desc_write_settings_permission)
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.action_grant){ dialog, _ ->
-                        val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
-                            .setData(Uri.parse("package:$packageName"))
-                            .addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                            .addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+        if (Settings.System.canWrite(applicationContext)) {
+            startKohiService()
+            return true
+        }
+        mDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.title_permission_required)
+            .setMessage(R.string.desc_write_settings_permission)
+            .setCancelable(false)
+            .setPositiveButton(R.string.action_grant){ dialog, _ ->
+                val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS)
+                    .setData(Uri.parse("package:$packageName"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                    .addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
 
-                        startActivity(intent)
-                        dialog.dismiss()
-                        mDialog = null
-                        isPermissionRequested = true
-                    }.create()
+                startActivity(intent)
+                dialog.dismiss()
+                mDialog = null
+                isPermissionRequested = true
+            }.create()
 
-                mDialog?.show()
-            }
-        } else startKohiService()
+        mDialog?.show()
+        return false
     }
 
 }

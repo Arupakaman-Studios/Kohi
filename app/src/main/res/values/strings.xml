@@ -10,9 +10,9 @@
     <string name="korean" translatable="false">한국어</string>
     <string name="hindi" translatable="false">हिन्दी</string>
     <string name="russian" translatable="false">Русский</string>
-    <string name="spanish" translatable="false">Espagnol</string>
+    <string name="spanish" translatable="false">Español</string>
     <string name="french" translatable="false">Français</string>
-    <string name="chinese" translatable="false">中国</string>
+    <string name="chinese" translatable="false">中文</string>
 
     <string name="english_code" translatable="false">en</string>
     <string name="japanese_code" translatable="false">ja</string>
