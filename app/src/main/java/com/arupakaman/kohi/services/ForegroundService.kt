@@ -1,6 +1,7 @@
 package com.arupakaman.kohi.services
 
 import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -13,237 +14,136 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import android.provider.Settings
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.arupakaman.kohi.BuildConfig
-import com.arupakaman.kohi.KohiApp
 import com.arupakaman.kohi.R
-import com.arupakaman.kohi.ads.InterstitialPolicy
-import com.arupakaman.kohi.data.KohiSharedPrefs
-import com.arupakaman.kohi.utils.KohiRes
-import com.arupakaman.kohi.utils.reportExceptionToCrashlytics
-import com.arupakaman.kohi.utils.setFirebaseAnalyticsLogEvent
+import com.arupakaman.kohi.broadcastReceivers.launchAsync
+import com.arupakaman.kohi.kohiApp
+import com.arupakaman.kohi.utils.inAppLanguage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
+/** Keeps the display on for as long as it runs. Use [KohiController] to start and stop it. */
 class ForegroundService : Service() {
 
     companion object {
-        private val TAG by lazy { "ForegroundService" }
         private const val ACTION_STOP = "stop_action"
-        const val ACTION_FOREGROUND_SERVICE_TOGGLE = "foreground_service_toggle"
-        const val EXTRA_FOREGROUND_SERVICE_TOGGLE_RUNNING = "foreground_service_running"
-        const val NOTIFICATION_ID = 101
-
-        var isRunning = false
-
-        fun startOrStopService(mContext: Context, start: Boolean) {
-            val mPrefs = KohiSharedPrefs.getInstance(mContext)
-            Log.d(TAG, "startOrStop start -> $start ${getCurrentTimeout(mContext)}  ${getOriginalTimeout(mContext, mPrefs)}")
-            mPrefs.isForegroundServiceRunning = start
-            Intent(mContext, ForegroundService::class.java).let { intent->
-                if (start) {
-                    // The user may have changed the timeout since the process started.
-                    updateInitialTimeout(mContext, mPrefs)
-                    setOriginalTimeout(getOriginalTimeout(mContext, mPrefs), mPrefs)
-                    ContextCompat.startForegroundService(mContext, intent)
-                    if (BuildConfig.isAdsOn) {
-                        mPrefs.toggleClickCount = InterstitialPolicy.afterClick(mPrefs.toggleClickCount)
-                    }
-                    mContext.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Kohi_Toggle" to "On"))
-                } else {
-                    mContext.stopService(intent)
-                    setTimeout(mContext, getOriginalTimeout(mContext, mPrefs))
-                    LocalBroadcastManager.getInstance(mContext).sendBroadcast(
-                        getForegroundServiceToggleIntent(false))
-                    mContext.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Kohi_Toggle" to "Off"))
-                }
-                isRunning = start
-            }
-        }
-
-        fun getForegroundServiceToggleIntent(isRunning: Boolean) = Intent(ACTION_FOREGROUND_SERVICE_TOGGLE).apply {
-            putExtra(EXTRA_FOREGROUND_SERVICE_TOGGLE_RUNNING, isRunning)
-        }
-
-
-        fun getOriginalTimeout(mContext: Context, mPrefs: KohiSharedPrefs): Int {
-            val origTimeout = mPrefs.origTimeout
-            return if (origTimeout == 0) {
-                getCurrentTimeout(mContext)
-            } else {
-                origTimeout
-            }
-        }
-
-        fun setOriginalTimeout(value: Int, mPrefs: KohiSharedPrefs) {
-            mPrefs.origTimeout = value
-        }
-
-        fun getCurrentTimeout(mContext: Context): Int {
-            return Settings.System.getInt(mContext.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, 60000)
-        }
-
-        fun setTimeout(mContext: Context, timeout: Int) {
-            Log.d(TAG, "setTimeout -> $timeout")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.System.canWrite(mContext))
-                Settings.System.putInt(mContext.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, timeout)
-        }
-
-        fun updateInitialTimeout(mContext: Context, mPrefs: KohiSharedPrefs){
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.System.canWrite(mContext)) {
-                val currTimeOut = getCurrentTimeout(mContext)
-                if (currTimeOut != Int.MAX_VALUE)
-                    setOriginalTimeout(getCurrentTimeout(mContext), mPrefs)
-            }
-        }
-
+        private const val NOTIFICATION_ID = 101
     }
 
-    private var mWakeLock: PowerManager.WakeLock? = null
-    private val mPhoneStateReceiver by lazy { PhoneStateReceiver() }
-    private var isPhoneStateListenerRegistered = false
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val phoneStateReceiver = PhoneStateReceiver()
+    private var wakeLock: PowerManager.WakeLock? = null
 
-
-    override fun onBind(p0: Intent?): IBinder? = null
+    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
-        Log.d(TAG, "onCreate")
         super.onCreate()
+        showNotification()
+        kohiApp.controller.onServiceCreated()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notifMan = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-            with(NotificationChannel(
-                KohiRes.getString(R.string.notification_channel_name),
-                KohiRes.getString(R.string.app_name),
-                NotificationManager.IMPORTANCE_MIN
-            )) {
-                setShowBadge(true)
-                enableVibration(false)
-                enableLights(false)
-                setSound(null, null)
-                notifMan.createNotificationChannel(this)
-            }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_BATTERY_LOW)
         }
+        ContextCompat.registerReceiver(this, phoneStateReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
 
-        val stopIntent = Intent(this, ForegroundService::class.java)
-        stopIntent.action = ACTION_STOP
-        val pendingStopIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            PendingIntent.getForegroundService(this, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
-        } else {
-            PendingIntent.getService(this, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
+        serviceScope.launch {
+            if (!kohiApp.controller.disableTimeout()) acquireWakeLock()
         }
-
-        val notification = notifBuilder
-            .setContentText(KohiRes.getString(R.string.msg_tap_to_turn_off))
-            .setContentIntent(pendingStopIntent)
-            .setPublicVersion(notifBuilder.build())
-            .build()
-
-        KohiSharedPrefs.getInstance(applicationContext).isForegroundServiceRunning = true
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
-            KohiTileService.requestTileStateUpdate(this)
-
-        val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-        } else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType)
-
-        LocalBroadcastManager.getInstance(applicationContext).sendBroadcast(
-            getForegroundServiceToggleIntent(true))
-
     }
 
-    private val notifBuilder: NotificationCompat.Builder
-        get() = NotificationCompat.Builder(this, KohiRes.getString(R.string.notification_channel_name))
-            .setContentTitle(KohiRes.getString(R.string.msg_keeping_display_on))
-            .setTicker(KohiRes.getString(R.string.msg_keeping_display_on))
-            .setSmallIcon(R.drawable.ic_kohi_outline)
-            .setOngoing(true)
-            .setShowWhen(true)
-            .setWhen(System.currentTimeMillis())
-            .setColor(ContextCompat.getColor(applicationContext, R.color.colorCoffee))
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-
-
-    @SuppressLint("WakelockTimeout")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d(TAG, "onStartCommand()")
-        val mPrefs = KohiSharedPrefs.getInstance(applicationContext)
         if (intent?.action == ACTION_STOP) {
-            Log.d(TAG, "Received ACTION_STOP")
-            mPrefs.wasForegroundServiceRunningOnLock = false
-            startOrStopService(this, false)
+            kohiApp.controller.turnOff()
             return START_NOT_STICKY
-        }
-
-        fun wakeLockScreenOn(){
-            // onStartCommand can run more than once; a second lock would never be released.
-            if (mWakeLock?.isHeld == true) return
-            @Suppress("DEPRECATION")
-            mWakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
-                .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "Kohi::ForegroundService")
-            mWakeLock?.acquire()
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.System.canWrite(applicationContext)){
-            kotlin.runCatching {
-                setTimeout(applicationContext, Int.MAX_VALUE)
-            }.onFailure {
-                wakeLockScreenOn()
-                it.reportExceptionToCrashlytics("Screen_On_Time_Change_Failed____Falling_Back_To_Wake_Lock")
-            }
-        }else wakeLockScreenOn()
-
-        mPrefs.isForegroundServiceRunning = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            KohiTileService.requestTileStateUpdate(this)
-        }
-        if (!isPhoneStateListenerRegistered) {
-            val intentFilter = IntentFilter().apply {
-                addAction(Intent.ACTION_SCREEN_OFF)
-                addAction(Intent.ACTION_BATTERY_LOW)
-            }
-            ContextCompat.registerReceiver(this, mPhoneStateReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
-            isPhoneStateListenerRegistered = true
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
-        Log.d(TAG, "onDestroy()")
-        isRunning = false
+        serviceScope.cancel()
+        unregisterReceiver(phoneStateReceiver)
+        wakeLock?.release()
+        wakeLock = null
+        kohiApp.controller.onServiceDestroyed()
         super.onDestroy()
-        mWakeLock?.takeIf { it.isHeld }?.release()
-        mWakeLock = null
-        if (isPhoneStateListenerRegistered) {
-            unregisterReceiver(mPhoneStateReceiver)
-            isPhoneStateListenerRegistered = false
-        }
-
-        KohiSharedPrefs.getInstance(applicationContext).isForegroundServiceRunning = false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            KohiTileService.requestTileStateUpdate(this)
-        }
     }
 
+    /** Fallback for when Kohi may not change the screen timeout. */
+    @SuppressLint("WakelockTimeout")
+    private fun acquireWakeLock() {
+        @Suppress("DEPRECATION")
+        wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "Kohi::ForegroundService")
+            .apply { acquire() }
+    }
+
+    private fun showNotification() {
+        val channelId = getString(R.string.notification_channel_name)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId, getString(R.string.app_name), NotificationManager.IMPORTANCE_MIN
+            ).apply {
+                setShowBadge(true)
+                enableVibration(false)
+                enableLights(false)
+                setSound(null, null)
+            }
+            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
+        }
+
+        val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else 0
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(channelId), serviceType)
+    }
+
+    private fun buildNotification(channelId: String): Notification {
+        val strings = inAppLanguage()
+        val title = strings.getString(R.string.msg_keeping_display_on)
+        val builder = NotificationCompat.Builder(this, channelId)
+            .setContentTitle(title)
+            .setTicker(title)
+            .setSmallIcon(R.drawable.ic_kohi_outline)
+            .setOngoing(true)
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis())
+            .setColor(ContextCompat.getColor(this, R.color.colorCoffee))
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+        val lockScreenVersion = builder.build()
+
+        val stopIntent = Intent(this, ForegroundService::class.java).setAction(ACTION_STOP)
+        val pendingStopIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PendingIntent.getForegroundService(this, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
+        } else {
+            PendingIntent.getService(this, 0, stopIntent, PendingIntent.FLAG_IMMUTABLE)
+        }
+        return builder
+            .setContentText(strings.getString(R.string.msg_tap_to_turn_off))
+            .setContentIntent(pendingStopIntent)
+            .setPublicVersion(lockScreenVersion)
+            .build()
+    }
 
     private class PhoneStateReceiver : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            context?.run {
-                val action = intent?.action
-                val mPrefs = KohiSharedPrefs.getInstance(applicationContext)
-                if ((mPrefs.stopOnLock && action == Intent.ACTION_SCREEN_OFF) || (mPrefs.stopOnLowBattery && action == Intent.ACTION_BATTERY_LOW)) {
-                    Log.d(TAG, "PhoneStateReceiver -> Stop service")
+        override fun onReceive(context: Context, intent: Intent) {
+            val app = context.kohiApp
+            launchAsync(context) {
+                val settings = app.store.settings.first()
+                val shouldStop = when (intent.action) {
                     // "Restore on unlock" (unfinished, see BroadcastReceiverScreenUnlock) would need
-                    // wasForegroundServiceRunningOnLock = true here when the action is ACTION_SCREEN_OFF.
-                    startOrStopService(applicationContext, false)
+                    // store.setWasOnAtLock(true) here.
+                    Intent.ACTION_SCREEN_OFF -> settings.stopOnLock
+                    Intent.ACTION_BATTERY_LOW -> settings.stopOnLowBattery
+                    else -> false
                 }
+                if (shouldStop) app.controller.turnOff()
             }
         }
     }

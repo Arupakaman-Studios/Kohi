@@ -19,7 +19,6 @@ import com.arupakaman.kohi.uiModules.openArupakamanPlayStore
 import com.arupakaman.kohi.uiModules.openContactMail
 import com.arupakaman.kohi.uiModules.openProVersion
 import com.arupakaman.kohi.utils.GooglePlayUtils
-import com.arupakaman.kohi.utils.KohiRes
 import com.arupakaman.kohi.utils.invoke
 import com.arupakaman.kohi.utils.isUnderlined
 import com.arupakaman.kohi.utils.setFirebaseAnalyticsLogEvent
@@ -37,7 +36,6 @@ class FragmentAbout : BaseFragment() {
     }
 
     private val mBinding by lazy { FragmentAboutBinding.inflate(layoutInflater) }
-    //private val mPrefs by lazy { KohiSharedPrefs.getInstance(mActivity.applicationContext) }
 
     private lateinit var mGooglePlayUtils: GooglePlayUtils
 
@@ -100,10 +98,10 @@ class FragmentAbout : BaseFragment() {
             val shareIntent = Intent(Intent.ACTION_SEND)
             shareIntent.type = "text/plain"
             shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name))
-            var shareMessage = "\n${KohiRes.getString(R.string.msg_share_kohi_app)}"
+            var shareMessage = "\n${getString(R.string.msg_share_kohi_app)}"
             shareMessage = "$shareMessage https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
             shareIntent.putExtra(Intent.EXTRA_TEXT, shareMessage)
-            startActivity(Intent.createChooser(shareIntent, KohiRes.getString(R.string.title_share_via)))
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.title_share_via)))
         }.onFailure {
             Log.e(TAG, "shareApp Exc : $it")
         }

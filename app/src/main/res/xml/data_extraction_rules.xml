@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the user's settings. Whether Kohi is on, and the timeout to put back, belong to one device. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="datastore/kohi_settings.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="datastore/kohi_settings.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>
