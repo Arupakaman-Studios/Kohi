@@ -30,6 +30,23 @@ Kohi is available on the Google Play Store.
 <img alt="App image" src="assets/06.png" width="30%">
 </div>
 
+## Building
+
+Needs JDK 17 or newer and Android SDK 37.2.
+
+| Flavour | What it is | Command |
+| --- | --- | --- |
+| `noGPlay` | F-Droid version, no Google libraries | `./gradlew assembleNoGPlayDebug` |
+| `withGPlay` | Kohi on Google Play, with ads | `./gradlew assembleWithGPlayDebug` |
+| `proGPlay` | Kohi Pro on Google Play | `./gradlew assembleProGPlayDebug` |
+
+The Google Play flavours need your own Firebase config in `app/google-services.json`.
+
+Release builds are signed only if `secure.properties` exists in the project root, with `storeFilePathFree`,
+`storeFilePathPro`, `storePassword`, `keyAlias` and `keyPassword`.
+
+Tests: `./gradlew testNoGPlayDebugUnitTest`, and `./gradlew connectedNoGPlayDebugAndroidTest` with a device attached.
+
 We hope this app serves you well.
 
 Kohi is developed by Arupakaman Studios.

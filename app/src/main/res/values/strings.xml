@@ -31,7 +31,6 @@
     <string name="kohi_pro_on_google_play" translatable="false">Kohi Pro (Google Play)</string>
 
     <!-- Actions -->
-    <string name="action_turn_on">Turn On</string>
     <string name="action_get_pro">Get Kohi Pro (no ads)</string>
     <string name="action_ad_privacy_options">Ad privacy options</string>
     <string name="action_select">Select</string>
@@ -58,7 +57,6 @@
     <string name="title_stop_on_lock">Stop on lock</string>
     <string name="title_about_us">About Us</string>
     <string name="title_contact_us">Contact Us</string>
-    <string name="title_donate">Donate</string>
     <string name="title_change_language">Change language</string>
     <string name="title_share_via">Share via :</string>
     <string name="title_send_via">Send via :</string>
@@ -70,15 +68,9 @@
     <string name="msg_tap_to_turn_off">Tap to turn off</string>
     <string name="msg_keeping_display_on">Keeping display on</string>
     <string name="msg_kohi_started">Kohi Started</string>
-    <string name="msg_shortcut_add_success">Shortcut added</string>
-    <string name="msg_shortcut_add_failed">Failed adding shortcut!</string>
-    <string name="msg_donate">Donate to support development of these free apps!</string>
     <string name="msg_share_kohi_app">Hey, \nWith Kohi you can quickly toggle the setting to keep the display awake without the trouble of going through the settings. Get it from : \n</string>
     <string name="msg_about_us">Kohi is developed by Arupakaman Studios. Arupakaman Studios is a group of independent developers working on various applications and services. \nYou can send us your feedback and app suggestions via email.</string>
     <string name="msg_enter_your_message">Enter your message…</string>
-
-    <!-- Error Messages -->
-    <string name="err_msg_general">Something went wrong!</string>
 
     <!-- Description -->
     <string name="desc_restore_on_boot">When enabled Kohi will restore the display state after device startup.</string>

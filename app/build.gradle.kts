@@ -16,10 +16,13 @@ val secureProperties = Properties().apply {
 }
 
 fun ApkSigningConfig.fromSecureProperties(storeFileKey: String) {
-    storeFile = file(secureProperties.getProperty(storeFileKey))
-    storePassword = secureProperties.getProperty("storePassword")
-    keyAlias = secureProperties.getProperty("keyAlias")
-    keyPassword = secureProperties.getProperty("keyPassword")
+    fun required(key: String) =
+        secureProperties.getProperty(key) ?: error("secure.properties has no \"$key\"")
+
+    storeFile = file(required(storeFileKey))
+    storePassword = required("storePassword")
+    keyAlias = required("keyAlias")
+    keyPassword = required("keyPassword")
 }
 
 android {
@@ -154,6 +157,11 @@ dependencies {
         configuration(libs.play.app.update)
     }
     "withGPlayImplementation"(libs.play.services.ads)
+    constraints {
+        "withGPlayImplementation"(libs.androidx.work.runtime) {
+            because("the ads SDK asks for 2.7.0, which crashes on launch once shrunk by R8")
+        }
+    }
     "withGPlayImplementation"(libs.user.messaging.platform)
 
     testImplementation(libs.junit)
