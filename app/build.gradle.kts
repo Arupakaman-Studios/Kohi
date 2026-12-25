@@ -49,7 +49,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            manifestPlaceholders["appLabel"] = "Kohi"
             // Signing is set per flavour below.
         }
         debug {
@@ -66,6 +65,7 @@ android {
             dimension = "variant"
             buildConfigField("boolean", "isFDroid", "false")
             buildConfigField("boolean", "isAdsOn", "true")
+            manifestPlaceholders["appLabel"] = "Kohi"
             signingConfig = signingConfigs.findByName("releaseGPlay")
         }
         create("proGPlay") {
@@ -73,13 +73,27 @@ android {
             dimension = "variant"
             buildConfigField("boolean", "isFDroid", "false")
             buildConfigField("boolean", "isAdsOn", "false")
+            manifestPlaceholders["appLabel"] = "Kohi Pro"
             signingConfig = signingConfigs.findByName("releaseProGPlay")
         }
         create("noGPlay") {
             dimension = "variant"
             buildConfigField("boolean", "isFDroid", "true")
             buildConfigField("boolean", "isAdsOn", "false")
+            manifestPlaceholders["appLabel"] = "Kohi"
         }
+    }
+
+    // Code shared by several flavours: gplay = Firebase and Play services, ads / noAds = with and without AdMob.
+    sourceSets {
+        getByName("withGPlay") { kotlin.directories += listOf("src/gplay/java", "src/ads/java") }
+        getByName("proGPlay") { kotlin.directories += listOf("src/gplay/java", "src/noAds/java") }
+        getByName("noGPlay") { kotlin.directories += "src/noAds/java" }
+    }
+
+    // F-Droid rejects APKs that carry Google's encrypted dependency list.
+    dependenciesInfo {
+        includeInApk = false
     }
 
     compileOptions {
@@ -90,6 +104,22 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withFlavor("variant" to "withGPlay")) {
+        it.sources.manifests.addStaticManifestFile("src/gplay/AndroidManifest.xml")
+    }
+    onVariants(selector().withFlavor("variant" to "proGPlay")) {
+        it.sources.manifests.addStaticManifestFile("src/gplay/AndroidManifest.xml")
+    }
+}
+
+// The F-Droid flavour must build without google-services.json and without Google plugins touching it.
+tasks.configureEach {
+    if (name.contains("NoGPlay") && (name.contains("GoogleServices") || name.contains("Crashlytics"))) {
+        enabled = false
     }
 }
 
@@ -111,6 +141,7 @@ dependencies {
         configuration(libs.play.app.update)
     }
     "withGPlayImplementation"(libs.play.services.ads)
+    "withGPlayImplementation"(libs.user.messaging.platform)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.junit)

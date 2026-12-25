@@ -4,7 +4,8 @@
     <!--          https://asrt.gluege.boerde.de             -->
 
     <string name="action_turn_on">オンにする</string>
-    <string name="action_get_donation_version">寄付を得る（広告なし）バージョン</string>
+    <string name="action_get_pro">Kohi Pro を入手（広告なし）</string>
+    <string name="action_ad_privacy_options">広告のプライバシー設定</string>
     <string name="action_select">選択する</string>
     <string name="action_cancel">キャンセル</string>
 

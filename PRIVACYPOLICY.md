@@ -1,6 +1,9 @@
 **Privacy Policy (For app downloaded from (source) Google Play Store)**
 
-Arupakaman Studios built the Kohi app as an Open Source app. This SERVICE is provided by Arupakaman Studios at no cost and is intended for use as is.
+This policy covers two apps by Arupakaman Studios, both open source and intended for use as is:
+
+*   **Kohi** (`com.arupakaman.kohi`), which is free and shows ads.
+*   **Kohi Pro** (`com.arupakaman.kohi.donate`), previously called "Kohi (Donation Version)", which is paid and shows no ads. Google Play handles the purchase; we do not receive your payment details.
 
 This page is used to inform visitors regarding our policies with the collection, use, and disclosure of Personal Information if anyone decided to use our Service.
 
@@ -17,9 +20,18 @@ The app does use third-party services that may collect information used to ident
 Link to the privacy policy of third-party service providers used by the app
 
 *   [Google Play Services](https://www.google.com/policies/privacy/)
-*   [AdMob](https://support.google.com/admob/answer/6128543?hl=en)
+*   [AdMob](https://support.google.com/admob/answer/6128543?hl=en) (Kohi only, not Kohi Pro)
 *   [Google Analytics for Firebase](https://firebase.google.com/policies/analytics)
 *   [Firebase Crashlytics](https://firebase.google.com/support/privacy/)
+*   [Firebase Cloud Messaging](https://firebase.google.com/support/privacy/)
+
+**Ads and Consent**
+
+Kohi shows ads from Google AdMob, which may use your device's advertising ID. Where the law requires it, Kohi asks for your consent before requesting ads, and you can change your choice at any time from "Ad privacy options" on the About Us screen. Kohi Pro does not include AdMob. Both apps include Google Analytics for Firebase, which may also use the advertising ID.
+
+**Notifications**
+
+Both apps use Firebase Cloud Messaging to receive occasional announcements from us. It assigns your installation an identifier so that messages can be delivered. On Android 13 and higher, notifications are shown only if you allow them, and you can turn them off in your device settings at any time.
 
 **Log Data**
 
@@ -58,7 +70,7 @@ These Services do not address anyone under the age of 13. We do not knowingly co
 
 We may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. We will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2021-02-22
+This policy is effective as of 2026-12-24
 
 **Contact Us**
 

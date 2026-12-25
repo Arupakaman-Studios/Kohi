@@ -4,7 +4,8 @@
     <!--          https://asrt.gluege.boerde.de             -->
 
     <string name="action_turn_on">Allumer</string>
-    <string name="action_get_donation_version">Obtenez la version de don (sans publicité)</string>
+    <string name="action_get_pro">Obtenir Kohi Pro (sans publicité)</string>
+    <string name="action_ad_privacy_options">Options de confidentialité des annonces</string>
     <string name="action_select">Sélectionner</string>
     <string name="action_cancel">Annuler</string>
 

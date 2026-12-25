@@ -11,7 +11,6 @@ import com.arupakaman.kohi.data.KohiSharedPrefs
 import com.arupakaman.kohi.services.ForegroundService
 import com.arupakaman.kohi.uiModules.gotoHomeScreen
 import com.arupakaman.kohi.utils.setFirebaseAnalyticsLogEvent
-import com.google.firebase.analytics.FirebaseAnalytics
 import kotlin.system.exitProcess
 
 class ActivityInvisible : Activity() {

@@ -34,7 +34,6 @@ import com.arupakaman.kohi.utils.setFirebaseAnalyticsLogEvent
 import com.arupakaman.kohi.utils.setSafeOnClickListener
 import com.arupakaman.kohi.utils.toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.firebase.analytics.FirebaseAnalytics
 import java.util.*
 
 class FragmentSettings : BaseFragment() {

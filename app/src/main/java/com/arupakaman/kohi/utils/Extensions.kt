@@ -7,7 +7,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.StringRes
 import com.arupakaman.kohi.BuildConfig
-import com.google.firebase.analytics.FirebaseAnalytics
 
 operator fun <T> T.invoke(block: T.() -> Unit) = block()
 

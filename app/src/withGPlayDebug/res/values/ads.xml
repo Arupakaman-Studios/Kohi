@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google's public test ads, so development never counts as traffic on the real ad units. -->
+<resources>
+    <string name="key_ad_mob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="key_ad_mob_banner_home_unit_id" translatable="false">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="key_ad_mob_interstitial_home_unit_id" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+</resources>

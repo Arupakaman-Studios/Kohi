@@ -23,8 +23,8 @@ fun Context.gotoAboutScreen(){
     startActivity(ActivityCommon.getActivityIntent(this, ActivityCommon.KEY_FRAG_NAME_ABOUT))
 }
 
-fun Context.openDonationVersion(){
-   openAppInPlayStore(getString(R.string.donate_version_pkg_name))
+fun Context.openProVersion(){
+   openAppInPlayStore(getString(R.string.pro_version_pkg_name))
 }
 
 fun Context.openAppInPlayStore(id: String){

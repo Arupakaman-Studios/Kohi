@@ -24,16 +24,16 @@
     <string name="chinese_code" translatable="false">zh</string>
 
 
-    <string name="key_ad_mob_app_id" translatable="false">ca-app-pub-7574266774319612~6832526100</string>
-    <string name="key_ad_mob_banner_home_unit_id" translatable="false">ca-app-pub-7574266774319612/4206362761</string>
-    <string name="key_ad_mob_interstitial_home_unit_id" translatable="false">ca-app-pub-7574266774319612/7379321014</string>
 
     <string name="email_publisher" translatable="false">arupakamanstudios@gmail.com</string>
-    <string name="donate_version_pkg_name" translatable="false">com.arupakaman.kohi.donate</string>
+    <string name="pro_version_pkg_name" translatable="false">com.arupakaman.kohi.donate</string>
+
+    <string name="kohi_pro_on_google_play" translatable="false">Kohi Pro (Google Play)</string>
 
     <!-- Actions -->
     <string name="action_turn_on">Turn On</string>
-    <string name="action_get_donation_version">Get Donation (Ad Free) Version</string>
+    <string name="action_get_pro">Get Kohi Pro (no ads)</string>
+    <string name="action_ad_privacy_options">Ad privacy options</string>
     <string name="action_select">Select</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_grant">Grant</string>

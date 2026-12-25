@@ -5,7 +5,8 @@
     <string name="title_settings">सेटिंग्स</string>
 
     <string name="action_turn_on">चालू करो</string>
-    <string name="action_get_donation_version">डोनेट (विज्ञापन मुक्त) वर्जन प्राप्त करें</string>
+    <string name="action_get_pro">Kohi Pro प्राप्त करें (विज्ञापन मुक्त)</string>
+    <string name="action_ad_privacy_options">विज्ञापन गोपनीयता विकल्प</string>
     <string name="action_select">चयन करें</string>
     <string name="action_cancel">रद्द करें</string>
 
