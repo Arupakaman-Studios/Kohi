@@ -54,6 +54,7 @@
     <string name="desc_current_language_colon">वर्तमान भाषा:</string>
     <string name="desc_stop_on_lock">जब सक्षम Kohi डिवाइस लॉक हो जाता है तो सेवा बंद हो जाएगी। (बूट पर स्थिति पुनर्स्थापित करना ठीक से काम नहीं कर सकता है)</string>
 
+    <string name="cont_desc_back_button">वापस</string>
     <string name="cont_desc_kohi_app_logo">Kohi ऐप लोगो</string>
     <string name="cont_desc_kohi_toggle_button">Kohi टॉगल बटन</string>
     <string name="cont_desc_settings_button">सेटिंग्स बटन</string>

@@ -63,6 +63,7 @@
     <string name="desc_write_settings_permission">Kohi necesita modificar el permiso de configuración del sistema para cambiar el tiempo de espera de la pantalla.\nSe debe otorgar permiso para que la aplicación funcione.</string>
 
 
+    <string name="cont_desc_back_button">Atrás</string>
     <string name="cont_desc_kohi_app_logo">Logotipo de la aplicación Kohi</string>
     <string name="cont_desc_kohi_toggle_button">Botón de alternancia de Kohi</string>
     <string name="cont_desc_settings_button">Botón de configuración</string>

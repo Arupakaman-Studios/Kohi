@@ -61,6 +61,7 @@
     <string name="desc_stop_on_lock">활성화되면 Kohi는 장치가 잠겨있을 때 서비스를 중지합니다. (부팅시 상태 복원이 제대로 작동하지 않을 수 있음)</string>
 
 
+    <string name="cont_desc_back_button">뒤로</string>
     <string name="cont_desc_kohi_app_logo">Kohi 앱 로고</string>
     <string name="cont_desc_kohi_toggle_button">Kohi 토글 버튼</string>
     <string name="cont_desc_settings_button">설정 버튼</string>

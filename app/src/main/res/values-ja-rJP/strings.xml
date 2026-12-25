@@ -60,6 +60,7 @@
     <string name="desc_stop_on_lock">有効にすると、Kohiはデバイスがロックされるとサービスを停止します。 （起動時の状態の復元が正しく機能しない場合があります）</string>
 
 
+    <string name="cont_desc_back_button">戻る</string>
     <string name="cont_desc_kohi_app_logo">Kohi app logo</string>
     <string name="cont_desc_kohi_toggle_button">Kohi toggle button</string>
     <string name="cont_desc_settings_button">設定ボタン</string>

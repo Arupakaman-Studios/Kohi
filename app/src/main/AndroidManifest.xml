@@ -44,7 +44,6 @@
 
         <activity
             android:name=".uiModules.home.ActivityHome"
-            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -61,10 +60,6 @@
             android:launchMode="singleInstance"
             android:noHistory="true"
             android:theme="@android:style/Theme.NoDisplay" />
-
-        <activity
-            android:name=".uiModules.common.ActivityCommon"
-            android:screenOrientation="portrait" />
 
         <!-- Services -->
         <service
