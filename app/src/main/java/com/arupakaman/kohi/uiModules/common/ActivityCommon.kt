@@ -1,17 +1,13 @@
 package com.arupakaman.kohi.uiModules.common
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import com.arupakaman.kohi.R
 import com.arupakaman.kohi.databinding.ActivityCommonBinding
-import com.arupakaman.kohi.services.ForegroundService
 import com.arupakaman.kohi.uiModules.about.FragmentAbout
 import com.arupakaman.kohi.uiModules.base.BaseAppCompatActivity
 import com.arupakaman.kohi.uiModules.settings.FragmentSettings
-import com.arupakaman.kohi.utils.KohiRes
 import com.arupakaman.kohi.utils.invoke
 
 class ActivityCommon : BaseAppCompatActivity() {
@@ -52,23 +48,17 @@ class ActivityCommon : BaseAppCompatActivity() {
 
             when(fragName){
                 KEY_FRAG_NAME_SETTINGS -> {
-                    supportActionBar?.title = KohiRes.getString(R.string.title_settings)
+                    supportActionBar?.title = getString(R.string.title_settings)
                     fragTransaction.replace(R.id.fragmentContainer, FragmentSettings.newInstance(), "FragmentSettings").commit()
                 }
                 KEY_FRAG_NAME_ABOUT -> {
-                    supportActionBar?.title = KohiRes.getString(R.string.title_about_us)
+                    supportActionBar?.title = getString(R.string.title_about_us)
                     fragTransaction.replace(R.id.fragmentContainer, FragmentAbout.newInstance(), "FragmentAbout").commit()
                 }
                 else -> finish()
             }
         }
 
-    }
-
-    /** Returns to the home screen and tells it to redraw in the new language. */
-    fun onLanguageChanged() {
-        setResult(Activity.RESULT_OK)
-        finish()
     }
 
 }

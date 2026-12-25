@@ -4,19 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import androidx.activity.result.ActivityResultLauncher
-import androidx.appcompat.app.AppCompatActivity
 import com.arupakaman.kohi.R
 import com.arupakaman.kohi.uiModules.common.ActivityCommon
 import com.arupakaman.kohi.uiModules.home.ActivityHome
-import com.arupakaman.kohi.utils.KohiRes
 
 fun Context.gotoHomeScreen(triggerKohi: Boolean){
     startActivity(ActivityHome.getIntent(this, triggerKohi))
 }
 
-fun AppCompatActivity.gotoSettingsScreen(launcher: ActivityResultLauncher<Intent>){
-    launcher.launch(ActivityCommon.getActivityIntent(this, ActivityCommon.KEY_FRAG_NAME_SETTINGS))
+fun Context.gotoSettingsScreen(){
+    startActivity(ActivityCommon.getActivityIntent(this, ActivityCommon.KEY_FRAG_NAME_SETTINGS))
 }
 
 fun Context.gotoAboutScreen(){
@@ -42,11 +39,11 @@ fun Context.openContactMail(msg: String? = null){
             emailIntent.data = Uri.parse("mailto:")
             emailIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.email_publisher)))
             emailIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name))
-            emailIntent.putExtra(Intent.EXTRA_TEXT, msg ?: KohiRes.getString(R.string.msg_enter_your_message))
+            emailIntent.putExtra(Intent.EXTRA_TEXT, msg ?: getString(R.string.msg_enter_your_message))
             val packageManager = packageManager
 
             if (emailIntent.resolveActivity(packageManager) != null) {
-                startActivity(Intent.createChooser(emailIntent, KohiRes.getString(R.string.title_send_via)))
+                startActivity(Intent.createChooser(emailIntent, getString(R.string.title_send_via)))
             }
         }
     }
