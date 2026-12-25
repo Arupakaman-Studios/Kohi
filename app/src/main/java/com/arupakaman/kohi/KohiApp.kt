@@ -13,8 +13,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class KohiApp : Application() {
 
@@ -34,6 +36,8 @@ class KohiApp : Application() {
 
         subscribeToFCMTopicAll()
 
+        // Set before the first activity exists, because a later change would create that activity twice.
+        AppCompatDelegate.setDefaultNightMode(runBlocking { store.settings.first().themeMode })
         scope.launch {
             store.settings.map { it.themeMode }.distinctUntilChanged()
                 .collect(AppCompatDelegate::setDefaultNightMode)

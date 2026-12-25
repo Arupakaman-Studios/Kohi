@@ -21,13 +21,13 @@ Link to the privacy policy of third-party service providers used by the app
 
 *   [Google Play Services](https://www.google.com/policies/privacy/)
 *   [AdMob](https://support.google.com/admob/answer/6128543?hl=en) (Kohi only, not Kohi Pro)
-*   [Google Analytics for Firebase](https://firebase.google.com/policies/analytics)
+*   [Google Analytics for Firebase](https://firebase.google.com/policies/analytics) (Kohi only, not Kohi Pro)
 *   [Firebase Crashlytics](https://firebase.google.com/support/privacy/)
 *   [Firebase Cloud Messaging](https://firebase.google.com/support/privacy/)
 
-**Ads and Consent**
+**Ads, Analytics and Consent**
 
-Kohi shows ads from Google AdMob, which may use your device's advertising ID. Where the law requires it, Kohi asks for your consent before requesting ads, and you can change your choice at any time from "Ad privacy options" on the About Us screen. Kohi Pro does not include AdMob. Both apps include Google Analytics for Firebase, which may also use the advertising ID.
+Kohi shows ads from Google AdMob, which may use your device's advertising ID. Where the law requires it, Kohi asks for your consent before requesting ads, and you can change your choice at any time from "Ad privacy options" on the About Us screen. Kohi also uses Google Analytics for Firebase, which may use the advertising ID too. Where consent is required, Analytics stays off unless you give it. Kohi Pro includes neither AdMob nor Google Analytics.
 
 **Notifications**
 
@@ -70,7 +70,7 @@ These Services do not address anyone under the age of 13. We do not knowingly co
 
 We may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. We will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2026-12-24
+This policy is effective as of 2026-12-25
 
 **Contact Us**
 

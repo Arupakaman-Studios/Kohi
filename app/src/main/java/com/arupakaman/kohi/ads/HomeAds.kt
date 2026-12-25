@@ -11,8 +11,12 @@ interface HomeAds {
     /** Asks for consent where the law requires it, then loads the ads that are allowed. */
     fun load(bannerContainer: ViewGroup)
 
-    /** Shows the preloaded full-screen ad. Returns false if none is ready. */
-    fun showInterstitial(): Boolean
+    /** Opens the preloaded full-screen ad, calling [onShown] once it is on screen. Returns false if none is ready. */
+    fun showInterstitial(onShown: () -> Unit): Boolean
+
+    fun pause()
+
+    fun resume()
 
     fun destroy()
 
