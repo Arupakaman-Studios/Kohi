@@ -16,10 +16,13 @@ val secureProperties = Properties().apply {
 }
 
 fun ApkSigningConfig.fromSecureProperties(storeFileKey: String) {
-    storeFile = file(secureProperties.getProperty(storeFileKey))
-    storePassword = secureProperties.getProperty("storePassword")
-    keyAlias = secureProperties.getProperty("keyAlias")
-    keyPassword = secureProperties.getProperty("keyPassword")
+    fun required(key: String) =
+        secureProperties.getProperty(key) ?: error("secure.properties has no \"$key\"")
+
+    storeFile = file(required(storeFileKey))
+    storePassword = required("storePassword")
+    keyAlias = required("keyAlias")
+    keyPassword = required("keyPassword")
 }
 
 android {
