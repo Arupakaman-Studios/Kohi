@@ -7,7 +7,9 @@ import android.view.ViewGroup
 @Suppress("UNUSED_PARAMETER")
 fun createHomeAds(activity: Activity): HomeAds = object : HomeAds {
     override fun load(bannerContainer: ViewGroup) = Unit
-    override fun showInterstitial(): Boolean = false
+    override fun showInterstitial(onShown: () -> Unit): Boolean = false
+    override fun pause() = Unit
+    override fun resume() = Unit
     override fun destroy() = Unit
 }
 

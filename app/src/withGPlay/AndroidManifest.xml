@@ -6,6 +6,11 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="@string/key_ad_mob_app_id" />
+        <!-- Off until the user has consented. See AnalyticsConsent.kt. -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+
     </application>
 
 </manifest>

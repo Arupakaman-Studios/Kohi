@@ -150,12 +150,12 @@ dependencies {
     for (flavour in listOf("withGPlay", "proGPlay")) {
         val configuration = "${flavour}Implementation"
         configuration(platform(libs.firebase.bom))
-        configuration(libs.firebase.analytics)
         configuration(libs.firebase.crashlytics)
         configuration(libs.firebase.messaging)
         configuration(libs.play.review)
         configuration(libs.play.app.update)
     }
+    "withGPlayImplementation"(libs.firebase.analytics)
     "withGPlayImplementation"(libs.play.services.ads)
     constraints {
         "withGPlayImplementation"(libs.androidx.work.runtime) {

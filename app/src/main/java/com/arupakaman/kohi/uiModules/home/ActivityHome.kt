@@ -75,6 +75,7 @@ class ActivityHome : AppCompatActivity() {
 
     companion object{
         private const val EXTRA_KOHI_TRIGGER = "kohi_trigger"
+        private const val STATE_WRITE_SETTINGS_DIALOG = "write_settings_dialog"
 
         fun getIntent(context: Context, kohiTrigger: Boolean) =
             Intent(context, ActivityHome::class.java).putExtra(EXTRA_KOHI_TRIGGER, kohiTrigger)
@@ -91,12 +92,15 @@ class ActivityHome : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val writeSettingsLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { toggleKohi() }
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (ScreenTimeout.canChange(this)) toggleKohi()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val transparent = SystemBarStyle.auto(Color.Transparent.toArgb(), Color.Transparent.toArgb())
         enableEdgeToEdge(transparent, transparent)
         super.onCreate(savedInstanceState)
+        showWriteSettingsDialog = savedInstanceState?.getBoolean(STATE_WRITE_SETTINGS_DIALOG) == true
 
         bannerContainer = FrameLayout(this)
         homeAds = createHomeAds(this).apply { load(bannerContainer) }
@@ -134,6 +138,21 @@ class ActivityHome : AppCompatActivity() {
             if (intent.getBooleanExtra(EXTRA_KOHI_TRIGGER, false)) toggleKohi()
             GooglePlayUtils(this).checkUpdate()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_WRITE_SETTINGS_DIALOG, showWriteSettingsDialog)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        homeAds.resume()
+    }
+
+    override fun onPause() {
+        homeAds.pause()
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -197,10 +216,11 @@ class ActivityHome : AppCompatActivity() {
     private fun onToggleClick() {
         val adDue = InterstitialPolicy.isAdDue(clickCount)
         if (!toggleKohi() || !BuildConfig.isAdsOn) return
-        // Skipped when no ad is ready; the count stays due, so the next toggle tries again.
-        if (adDue && homeAds.showInterstitial()) {
-            kohiApp.scope.launch { kohiApp.store.updateClickCount { 0 } }
-        } else countClick()
+        // The count only restarts once an ad is on screen. Until then it stays due, so the next toggle tries again.
+        val isShowing = adDue && homeAds.showInterstitial(
+            onShown = { kohiApp.scope.launch { kohiApp.store.updateClickCount { 0 } } }
+        )
+        if (!isShowing) countClick()
     }
 
     private fun countClick() {

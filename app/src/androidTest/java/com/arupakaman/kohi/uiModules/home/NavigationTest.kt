@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.arupakaman.kohi.R
 import com.arupakaman.kohi.kohiApp
+import com.arupakaman.kohi.shell
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -42,6 +43,16 @@ class NavigationTest {
         rule.onNodeWithContentDescription(text(R.string.cont_desc_back_button)).performClick()
         rule.onNodeWithContentDescription(text(R.string.cont_desc_settings_button)).performScrollTo().performClick()
         rule.onNode(stopOnLock).assertIsOn()
+    }
+
+    @Test
+    fun permissionDialogSurvivesRotation() {
+        shell("appops set ${rule.activity.packageName} WRITE_SETTINGS ignore")
+        rule.onNodeWithContentDescription(text(R.string.cont_desc_kohi_toggle_button)).performScrollTo().performClick()
+        rule.onNodeWithText(text(R.string.title_permission_required)).assertIsDisplayed()
+
+        rule.activityRule.scenario.recreate()
+        rule.onNodeWithText(text(R.string.title_permission_required)).assertIsDisplayed()
     }
 
     @Test

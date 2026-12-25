@@ -47,13 +47,17 @@ class KohiController(
 
     /** Turns Kohi back on if its process was killed while it was on. */
     suspend fun resumeIfInterrupted() {
-        if (store.state.first().isOn && !isOn.value) turnOn()
+        if (isInterrupted()) turnOn()
     }
 
     /** Puts the timeout back if Kohi was on before a reboot and should not come back on. */
     suspend fun cleanUpIfInterrupted() {
-        if (store.state.first().isOn && !isOn.value) restoreTimeout()
+        if (isInterrupted()) restoreTimeout()
     }
+
+    /** Waits for a turn-off in progress, which would otherwise look like an interruption. */
+    private suspend fun isInterrupted(): Boolean =
+        timeoutMutex.withLock { store.state.first().isOn } && !isOn.value
 
     internal fun onServiceCreated() {
         _isOn.value = true

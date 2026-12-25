@@ -10,6 +10,9 @@ import androidx.compose.ui.graphics.Color
 val Coffee = Color(0xFF6F4E37)
 private val CoffeeDark = Color(0xFF1B130D)
 private val CoffeeLight = Color(0xFFB58869)
+
+// Body text on the dark background. Coffee itself is too dark to read there.
+private val CoffeeReadable = Color(0xFFA67C5F)
 private val Cream = Color(0xFFECE2D0)
 private val DarkDialog = Color(0xFF2B1F16)
 
@@ -37,7 +40,7 @@ private val DarkColors = darkColorScheme(
     onBackground = CoffeeLight,
     surface = CoffeeDark,
     onSurface = CoffeeLight,
-    onSurfaceVariant = Coffee,
+    onSurfaceVariant = CoffeeReadable,
     surfaceContainerHigh = DarkDialog,
     outline = Coffee
 )
