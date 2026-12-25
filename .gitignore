@@ -17,3 +17,8 @@ secure.properties
 /secure.properties
 /app/google-services.json
 app/google-services.json
+
+# Kotlin session data and build outputs
+.kotlin
+*.aab
+*.apk
