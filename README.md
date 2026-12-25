@@ -47,6 +47,21 @@ Release builds are signed only if `secure.properties` exists in the project root
 
 Tests: `./gradlew testNoGPlayDebugUnitTest`, and `./gradlew connectedNoGPlayDebugAndroidTest` with a device attached.
 
+## Releasing to Google Play
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts` and merge to `main`.
+2. On GitHub, open Actions > Google Play release > Run workflow, and choose the app and track.
+
+It uploads a draft to the internal track unless you choose otherwise. It needs these secrets in the `google-play`
+environment (Settings > Environments):
+
+| Secret | Value |
+| --- | --- |
+| `GOOGLE_SERVICES_JSON` | Contents of `app/google-services.json` |
+| `KEYSTORE_FREE_BASE64`, `KEYSTORE_PRO_BASE64` | Each keystore, from `base64 -i <file>` |
+| `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | Same values as in `secure.properties` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Key of a Google Cloud service account with release access in Play Console |
+
 We hope this app serves you well.
 
 Kohi is developed by Arupakaman Studios.
