@@ -29,6 +29,8 @@ Link to the privacy policy of third-party service providers used by the app
 
 Kohi shows ads from Google AdMob, which may use your device's advertising ID. Where the law requires it, Kohi asks for your consent before requesting ads, and you can change your choice at any time from "Ad privacy options" on the About Us screen. Kohi also uses Google Analytics for Firebase, which may use the advertising ID too. Where consent is required, Analytics stays off unless you give it. Kohi Pro includes neither AdMob nor Google Analytics.
 
+This applies to versions after 1.0.6. In version 1.0.6 and earlier, both apps include Google Analytics for Firebase, and Kohi does not ask for consent.
+
 **Notifications**
 
 Both apps use Firebase Cloud Messaging to receive occasional announcements from us. It assigns your installation an identifier so that messages can be delivered. On Android 13 and higher, notifications are shown only if you allow them, and you can turn them off in your device settings at any time.
