@@ -9,6 +9,18 @@ import com.arupakaman.kohi.services.ForegroundService
 import com.arupakaman.kohi.utils.KohiRes
 import com.arupakaman.kohi.utils.toast
 
+/**
+ * "Restore on unlock": turns Kohi back on when the device is unlocked.
+ *
+ * UNFINISHED AND INACTIVE. Kept as is for later review; users cannot reach it today:
+ *  - This receiver is not registered in the manifest or in code, so [onReceive] never runs.
+ *  - Nothing sets [KohiSharedPrefs.wasForegroundServiceRunningOnLock] to true. ForegroundService's
+ *    PhoneStateReceiver would have to do so when "Stop on lock" turns Kohi off.
+ *  - The "Restore on unlock" row in Settings is hidden.
+ *
+ * To finish it: ACTION_USER_PRESENT is not delivered to manifest receivers, so something must stay
+ * alive while locked to receive it, but "Stop on lock" stops the only service Kohi has.
+ */
 class BroadcastReceiverScreenUnlock: BroadcastReceiver() {
 
     override fun onReceive(p0: Context?, p1: Intent?) {

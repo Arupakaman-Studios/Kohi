@@ -23,6 +23,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.arupakaman.kohi.BuildConfig
 import com.arupakaman.kohi.KohiApp
 import com.arupakaman.kohi.R
+import com.arupakaman.kohi.ads.InterstitialPolicy
 import com.arupakaman.kohi.data.KohiSharedPrefs
 import com.arupakaman.kohi.utils.KohiRes
 import com.arupakaman.kohi.utils.reportExceptionToCrashlytics
@@ -49,8 +50,8 @@ class ForegroundService : Service() {
                     updateInitialTimeout(mContext, mPrefs)
                     setOriginalTimeout(getOriginalTimeout(mContext, mPrefs), mPrefs)
                     ContextCompat.startForegroundService(mContext, intent)
-                    if (BuildConfig.isAdsOn && mPrefs.toggleClickCount < 6){
-                        mPrefs.toggleClickCount = mPrefs.toggleClickCount+1
+                    if (BuildConfig.isAdsOn) {
+                        mPrefs.toggleClickCount = InterstitialPolicy.afterClick(mPrefs.toggleClickCount)
                     }
                     mContext.setFirebaseAnalyticsLogEvent(KohiApp.EVENT_KOHI, bundleOf("Kohi_Toggle" to "On"))
                 } else {
@@ -182,6 +183,8 @@ class ForegroundService : Service() {
         }
 
         fun wakeLockScreenOn(){
+            // onStartCommand can run more than once; a second lock would never be released.
+            if (mWakeLock?.isHeld == true) return
             @Suppress("DEPRECATION")
             mWakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "Kohi::ForegroundService")
@@ -216,7 +219,8 @@ class ForegroundService : Service() {
         Log.d(TAG, "onDestroy()")
         isRunning = false
         super.onDestroy()
-        mWakeLock?.release()
+        mWakeLock?.takeIf { it.isHeld }?.release()
+        mWakeLock = null
         if (isPhoneStateListenerRegistered) {
             unregisterReceiver(mPhoneStateReceiver)
             isPhoneStateListenerRegistered = false
@@ -236,14 +240,10 @@ class ForegroundService : Service() {
                 val mPrefs = KohiSharedPrefs.getInstance(applicationContext)
                 if ((mPrefs.stopOnLock && action == Intent.ACTION_SCREEN_OFF) || (mPrefs.stopOnLowBattery && action == Intent.ACTION_BATTERY_LOW)) {
                     Log.d(TAG, "PhoneStateReceiver -> Stop service")
-                    //if (action == Intent.ACTION_SCREEN_OFF) mPrefs.wasForegroundServiceRunningOnLock = true
+                    // "Restore on unlock" (unfinished, see BroadcastReceiverScreenUnlock) would need
+                    // wasForegroundServiceRunningOnLock = true here when the action is ACTION_SCREEN_OFF.
                     startOrStopService(applicationContext, false)
                 }
-                /*if (action == Intent.ACTION_SCREEN_OFF || (mPrefs.stopOnLowBattery && action == Intent.ACTION_BATTERY_LOW)) {
-                    Log.d(TAG, "PhoneStateReceiver -> Stop service")
-                    if (action == Intent.ACTION_SCREEN_OFF) mPrefs.wasForegroundServiceRunningOnLock = true
-                    startOrStopService(applicationContext, false)
-                }*/
             }
         }
     }

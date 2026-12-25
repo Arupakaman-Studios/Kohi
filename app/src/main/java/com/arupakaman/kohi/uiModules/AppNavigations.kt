@@ -28,17 +28,11 @@ fun Context.openDonationVersion(){
 }
 
 fun Context.openAppInPlayStore(id: String){
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))
-    val optionalIntent =  Intent(
-        Intent.ACTION_VIEW,
-        Uri.parse("https://play.google.com/store/apps/details?id=$id")
-    )
-    kotlin.runCatching {
-        if (intent.resolveActivity(packageManager) != null) startActivity(intent)
-        if (optionalIntent.resolveActivity(packageManager) != null) startActivity(optionalIntent)
-    }.onFailure {
-        Log.e("AppNavigation", "openAppInPlayStore Exc $it")
-    }
+    val storeApp = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))
+    val website = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id"))
+    kotlin.runCatching { startActivity(storeApp) }
+        .recoverCatching { startActivity(website) }
+        .onFailure { Log.e("AppNavigation", "openAppInPlayStore Exc $it") }
 }
 
 
