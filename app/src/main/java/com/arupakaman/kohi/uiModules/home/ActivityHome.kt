@@ -1,10 +1,12 @@
 package com.arupakaman.kohi.uiModules.home
 
+import android.Manifest
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -61,9 +63,14 @@ class ActivityHome : BaseAppCompatActivity() {
         }
     }
 
+    // Kohi works without this permission; only its "tap to turn off" notification is hidden.
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(mBinding.root)
+        applySystemBarInsets(mBinding.root)
 
         mAdsUtil = AdsUtil(this)
 
@@ -131,6 +138,11 @@ class ActivityHome : BaseAppCompatActivity() {
             mReceiver,
             IntentFilter(ForegroundService.ACTION_FOREGROUND_SERVICE_TOGGLE)
         )
+        if (mPrefs.isForegroundServiceRunning && !ForegroundService.isRunning) {
+            // The process was killed while Kohi was on, so the timeout is still "never".
+            // Bring the service back so the user can see that and turn it off.
+            ForegroundService.startOrStopService(applicationContext, true)
+        }
         mBinding.updateToggleBtn(mPrefs.isForegroundServiceRunning)
         if (isPermissionRequested){
             toggleKohi()
@@ -170,12 +182,21 @@ class ActivityHome : BaseAppCompatActivity() {
         }
     }
 
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     private fun toggleKohi(){
         isPermissionRequested = false
         fun startKohiService(){
             val isRunning = mPrefs.isForegroundServiceRunning && ForegroundService.isRunning
             mPrefs.wasForegroundServiceRunningOnLock = false
             ForegroundService.startOrStopService(applicationContext, !isRunning)
+            if (!isRunning) requestNotificationPermission()
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

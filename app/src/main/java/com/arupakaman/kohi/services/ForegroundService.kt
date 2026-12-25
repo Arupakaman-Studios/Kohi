@@ -9,12 +9,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -43,6 +45,8 @@ class ForegroundService : Service() {
             mPrefs.isForegroundServiceRunning = start
             Intent(mContext, ForegroundService::class.java).let { intent->
                 if (start) {
+                    // The user may have changed the timeout since the process started.
+                    updateInitialTimeout(mContext, mPrefs)
                     setOriginalTimeout(getOriginalTimeout(mContext, mPrefs), mPrefs)
                     ContextCompat.startForegroundService(mContext, intent)
                     if (BuildConfig.isAdsOn && mPrefs.toggleClickCount < 6){
@@ -144,7 +148,10 @@ class ForegroundService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             KohiTileService.requestTileStateUpdate(this)
 
-        startForeground(NOTIFICATION_ID, notification)
+        val serviceType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else 0
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType)
 
         LocalBroadcastManager.getInstance(applicationContext).sendBroadcast(
             getForegroundServiceToggleIntent(true))
@@ -199,7 +206,7 @@ class ForegroundService : Service() {
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_BATTERY_LOW)
             }
-            registerReceiver(mPhoneStateReceiver, intentFilter)
+            ContextCompat.registerReceiver(this, mPhoneStateReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
             isPhoneStateListenerRegistered = true
         }
         return START_STICKY

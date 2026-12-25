@@ -26,6 +26,9 @@ class BroadcastReceiverBootCompleted: BroadcastReceiver() {
                     toast(KohiRes.getString(R.string.msg_kohi_started))
                     mPrefs.wasForegroundServiceRunningOnLock = false
                     ForegroundService.startOrStopService(applicationContext, true)
+                } else if (wasRunning) {
+                    // The "never" timeout survives a reboot, so put the user's own value back.
+                    ForegroundService.startOrStopService(applicationContext, false)
                 }
             }
         }
